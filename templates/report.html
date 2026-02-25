@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Honest Recruiter · Forensic Reliability Report</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --black: #0a0a0a;
+            --white: #ffffff;
+            --gray-bg: #f4f4f6;
+            --border: #e5e5ea;
+            --mono: 'JetBrains Mono', monospace;
+            --sans: 'Inter', sans-serif;
+            --green: #16a34a;
+            --yellow: #d97706;
+            --red: #dc2626;
+            --orange: #ea580c;
+            --blue: #2563eb;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--gray-bg);
+            color: var(--black);
+            min-height: 100vh;
+        }
+
+        /* ── TOP BAR ─────────────────────────────────────────────────── */
+        .top-bar {
+            background: var(--black);
+            color: var(--white);
+            padding: 0 2.5rem;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar .brand {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .top-bar .status-pill {
+            font-family: var(--mono);
+            font-size: 0.65rem;
+            background: #1f1f1f;
+            border: 1px solid #333;
+            border-radius: 2px;
+            padding: 4px 10px;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.4
+            }
+        }
+
+        /* ── UPLOAD / SCAN PANEL ──────────────────────────────────────── */
+        .upload-section {
+            max-width: 680px;
+            margin: 3rem auto 2rem;
+            padding: 0 1.5rem;
+        }
+
+        .upload-card {
+            background: var(--white);
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .upload-card:hover {
+            border-color: var(--black);
+        }
+
+        .upload-card h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-card p {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 1.5rem;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .scan-btn {
+            background: var(--black);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            padding: 12px 32px;
+            font-family: var(--sans);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .scan-btn:hover {
+            opacity: 0.85;
+        }
+
+        .scan-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* ── REPORT CARD ──────────────────────────────────────────────── */
+        .report-wrap {
+            max-width: 900px;
+            margin: 0 auto 4rem;
+            padding: 0 1.5rem;
+            display: none;
+        }
+
+        /* Hero metrics strip */
+        .hero-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            background: var(--black);
+            border-radius: 12px 12px 0 0;
+            padding: 2rem 2.5rem;
+            gap: 1rem;
+        }
+
+        .hero-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hero-cell .lbl {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #888;
+        }
+
+        .hero-cell .val {
+            font-size: 2.6rem;
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1;
+        }
+
+        .hero-cell .sub {
+            font-size: 0.65rem;
+            font-family: var(--mono);
+            color: #555;
+            margin-top: 2px;
+        }
+
+        /* Floating white card */
+        .report-card {
+            background: var(--white);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+            padding: 2.5rem;
+        }
+
+        /* Section header */
+        .section-hdr {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #aaa;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ── NARRATIVE BOX ───────────────────────────────────────────── */
+        .narrative-box {
+            background: #f8f8f8;
+            border-left: 4px solid var(--black);
+            border-radius: 6px;
+            padding: 1.25rem 1.5rem;
+            font-size: 0.85rem;
+            line-height: 1.75;
+            font-style: italic;
+            color: #333;
+            margin-bottom: 2.5rem;
+        }
+
+        /* ── PULSE LOG TABLE ─────────────────────────────────────────── */
+        .pulse-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .pulse-table th {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #aaa;
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .pulse-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .pulse-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pulse-table .metric-name {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .pulse-table .metric-value {
+            font-family: var(--mono);
+            font-size: 0.76rem;
+        }
+
+        .trust-badge {
+            display: inline-block;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 3px 8px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+
+        .trust-high {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .trust-moderate {
+            background: #fef9c3;
+            color: #92400e;
+        }
+
+        .trust-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .trust-elevated {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        /* ── SHADOW SCORE BAR ───────────────────────────────────────── */
+        .score-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .score-bar-outer {
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0.75rem 0 0.35rem;
+        }
+
+        .score-bar-inner {
+            height: 100%;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #16a34a 0%, #84cc16 60%, #f59e0b 80%, #ef4444 100%);
+            transition: width 0.8s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+        }
+
+        .score-lbl {
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .score-num {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+        }
+
+        /* ── ANOMALY FLAGS ───────────────────────────────────────────── */
+        .anomaly-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .anomaly-flag {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.76rem;
+            color: #7c2d12;
+            line-height: 1.5;
+        }
+
+        .anomaly-flag .flag-icon {
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .no-anomalies {
+            font-size: 0.76rem;
+            color: #16a34a;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
+            padding: 10px 14px;
+        }
+
+        /* ── TRI-RISK DECOMPOSITION ─────────────────────────────────── */
+        .tri-risk {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .tri-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.1rem;
+        }
+
+        .tri-card .tc-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+
+        .tri-card .tc-level {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .tri-card .tc-note {
+            font-size: 0.65rem;
+            color: #aaa;
+            line-height: 1.4;
+        }
+
+        /* ── SHA HASH FOOTER ─────────────────────────────────────────── */
+        .hash-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .hash-block {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .hash-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+
+        .hash-value {
+            font-family: var(--mono);
+            font-size: 0.62rem;
+            color: #444;
+            word-break: break-all;
+            background: #f4f4f6;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .mint-btn {
+            background: var(--black);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-family: var(--sans);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            transition: opacity 0.2s;
+        }
+
+        .mint-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* ── LOADER ─────────────────────────────────────────────────── */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loader-ring {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e5e5ea;
+            border-top-color: var(--black);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader p {
+            font-size: 0.75rem;
+            color: #888;
+            font-family: var(--mono);
+        }
+
+        /* ── RISK BORDER COLOR ──────────────────────────────────────── */
+        .risk-Low {
+            border-top-color: #16a34a !important;
+        }
+
+        .risk-Moderate {
+            border-top-color: #f59e0b !important;
+        }
+
+        .risk-Elevated {
+            border-top-color: #ea580c !important;
+        }
+
+        .risk-High {
+            border-top-color: #dc2626 !important;
+        }
+
+        @media (max-width: 600px) {
+            .hero-strip {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .tri-risk {
+                grid-template-columns: 1fr;
+            }
+
+            .hash-footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="brand">The Honest Recruiter · Forensic Intelligence</div>
+        <div class="status-pill">
+            <span class="pulse"></span>
+            FORENSIC ENGINE ACTIVE
+        </div>
+    </div>
+
+    <!-- UPLOAD PANEL -->
+    <div class="upload-section">
+        <div class="upload-card" onclick="document.getElementById('file-input').click()">
+            <h2>Drop a Resume PDF</h2>
+            <p>Upload a candidate's resume to generate a cryptographically signed forensic reliability report.</p>
+            <input type="file" id="file-input" accept=".pdf" onchange="handleFileSelect(event)">
+            <button class="scan-btn" id="scan-btn" onclick="event.stopPropagation(); runForensicScan()">
+                Run Forensic Scan →
+            </button>
+        </div>
+        <div id="file-label" style="text-align:center; font-size:0.72rem; color:#888; margin-top:0.75rem;"></div>
+        <!-- DEMO MODE -->
+        <div style="display:flex; align-items:center; gap:12px; margin-top:1.5rem;">
+            <hr style="flex:1; border:none; border-top:1px solid #ddd;">
+            <span style="font-size:0.65rem; color:#bbb; font-weight:600; letter-spacing:0.1em;">OR</span>
+            <hr style="flex:1; border:none; border-top:1px solid #ddd;">
+        </div>
+        <div style="text-align:center; margin-top:1rem;">
+            <button id="demo-btn" onclick="runDemoMode()"
+                style="background:#1a1a2e; color:#fff; border:none; border-radius:6px; padding:12px 28px; font-family:var(--sans); font-size:0.8rem; font-weight:700; letter-spacing:0.06em; cursor:pointer; transition:opacity 0.2s;"
+                onmouseenter="this.style.opacity=0.8" onmouseleave="this.style.opacity=1">
+                ⚡ Run Demo Mode
+            </button>
+            <div style="font-size:0.65rem; color:#aaa; margin-top:6px;">Loads a pre-verified Mid-Level Software Engineer
+                profile. No upload required.</div>
+        </div>
+    </div>
+
+    <!-- LOADER -->
+    <div class="loader" id="loader">
+        <div class="loader-ring"></div>
+        <p>FORENSIC ANALYSIS IN PROGRESS...</p>
+    </div>
+
+    <!-- REPORT CONTAINER -->
+    <div class="report-wrap" id="report-wrap">
+
+        <!-- HERO STRIP -->
+        <div class="hero-strip" id="hero-strip">
+            <div class="hero-cell">
+                <span class="lbl">Reliability Index</span>
+                <span class="val" id="shadow-score">—</span>
+                <span class="sub" id="risk-level-sub">COMPUTING...</span>
+            </div>
+            <div class="hero-cell">
+                <span class="lbl">Career Stage</span>
+                <span class="val" style="font-size:1.6rem" id="career-stage">—</span>
+                <span class="sub" id="stage-confidence">—</span>
+            </div>
+            <div class="hero-cell">
+                <span class="lbl">System Confidence</span>
+                <span class="val" id="sys-confidence">—</span>
+                <span class="sub">Evidence Completeness</span>
+            </div>
+        </div>
+
+        <div class="report-card" id="report-card">
+
+            <!-- CANDIDATE HEADER -->
+            <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:2rem;">
+                <div>
+                    <h1 style="font-size:1.8rem; font-weight:900; letter-spacing:-0.02em;" id="candidate-name">—</h1>
+                    <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;" id="candidate-badges"></div>
+                </div>
+                <div style="text-align:right;">
+                    <div id="risk-badge"
+                        style="font-size:0.8rem; font-weight:800; border-radius:6px; padding:6px 14px; border:2px solid #ccc; display:inline-block;">
+                        RISK: —</div>
+                    <div style="font-size:0.65rem; color:#aaa; margin-top:6px; font-family:var(--mono);" id="scan-ts">—
+                    </div>
+                </div>
+            </div>
+
+            <!-- HONEST NARRATIVE -->
+            <p class="section-hdr">Intelligence Verdict</p>
+            <div class="narrative-box" id="narrative-box">Generating narrative analysis...</div>
+
+            <!-- SHADOW SCORE BREAKDOWN -->
+            <div class="score-section">
+                <p class="section-hdr">Shadow Score Decomposition · Reliability Index</p>
+                <div class="score-row"><span class="score-lbl">GitHub Trust <span style="font-weight:400;color:#aaa">(×
+                            0.40)</span></span><span class="score-num" id="gh-score">—</span></div>
+                <div class="score-bar-outer">
+                    <div class="score-bar-inner" id="gh-bar" style="width:0%"></div>
+                </div>
+                <div class="score-row"><span class="score-lbl">Email Integrity <span
+                            style="font-weight:400;color:#aaa">(× 0.20)</span></span><span class="score-num"
+                        id="em-score">—</span></div>
+                <div class="score-bar-outer">
+                    <div class="score-bar-inner" id="em-bar" style="width:0%"></div>
+                </div>
+                <div class="score-row"><span class="score-lbl">Identity Match <span
+                            style="font-weight:400;color:#aaa">(× 0.40)</span></span><span class="score-num"
+                        id="id-score">—</span></div>
+                <div class="score-bar-outer">
+                    <div class="score-bar-inner" id="id-bar" style="width:0%"></div>
+                </div>
+            </div>
+
+            <!-- INTELLIGENCE PULSE LOG -->
+            <p class="section-hdr">Intelligence Pulse Log</p>
+            <table class="pulse-table" id="pulse-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                        <th>Provenance</th>
+                        <th>Trust</th>
+                    </tr>
+                </thead>
+                <tbody id="pulse-body"></tbody>
+            </table>
+
+            <!-- TRI-RISK DECOMPOSITION -->
+            <p class="section-hdr">Risk Decomposition</p>
+            <div class="tri-risk" id="tri-risk"></div>
+
+            <!-- ANOMALY FLAGS -->
+            <div class="anomaly-section">
+                <p class="section-hdr" id="anomaly-hdr">Anomaly Detection · 0 Flags</p>
+                <div id="anomaly-list"></div>
+            </div>
+
+            <!-- SHA-256 INTEGRITY FOOTER -->
+            <div class="hash-footer">
+                <div class="hash-block">
+                    <div class="hash-label">SHA-256 Integrity Hash · Report Fingerprint</div>
+                    <div class="hash-value" id="hash-value">—</div>
+                </div>
+                <button class="mint-btn" onclick="mintBadge()">⬡ Mint Verification Badge</button>
+            </div>
+
+        </div><!-- /report-card -->
+    </div><!-- /report-wrap -->
+
+    <script>
+        let selectedFile = null;
+
+        // ── NULL-SAFE HELPERS ─────────────────────────────────────────────
+        // These prevent 0, undefined, and NaN from appearing in the UI.
+        const safeStr = (v, fallback = '—') => (v != null && v !== '' ? String(v) : fallback);
+        const safeNum = (v, fallback = 0) => (typeof v === 'number' && !isNaN(v) ? v : fallback);
+        const safeObj = (v) => (v && typeof v === 'object' ? v : {});
+        const safeArr = (v) => (Array.isArray(v) ? v : []);
+
+        // ── COMMIT LEVEL FOR LAST COMMIT RECENCY ─────────────────────────
+        function commitTrust(days) {
+            if (days == null || isNaN(days)) return 'No Data';
+            if (days < 30) return 'Highly Trusted';
+            if (days < 180) return 'Trusted';
+            return 'Moderate';
+        }
+
+        // ── FRAUD INDEX TRUST ─────────────────────────────────────────────
+        function fraudTrust(score) {
+            const s = safeNum(score, 0);
+            if (s < 30) return 'Trusted';
+            if (s < 70) return 'Moderate';
+            return 'Low';
+        }
+
+        // ── INFLATION TRUST ───────────────────────────────────────────────
+        function inflationTrust(idx) {
+            const s = safeNum(idx, 0);
+            if (s < 20) return 'Highly Trusted';
+            if (s < 45) return 'Moderate';
+            return 'Low';
+        }
+
+        // ── UPLOAD HANDLER ───────────────────────────────────────────────
+        function handleFileSelect(e) {
+            selectedFile = e.target.files[0];
+            const lbl = document.getElementById('file-label');
+            lbl.textContent = selectedFile ? `Selected: ${selectedFile.name}` : '';
+        }
+
+        // ── REAL SCAN ────────────────────────────────────────────────────
+        async function runForensicScan() {
+            if (!selectedFile) {
+                alert('Please select a PDF resume first.');
+                return;
+            }
+            const btn = document.getElementById('scan-btn');
+            btn.disabled = true;
+            btn.textContent = 'Scanning...';
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('report-wrap').style.display = 'none';
+
+            const fd = new FormData();
+            fd.append('resume', selectedFile);
+
+            try {
+                const res = await fetch('/scan', { method: 'POST', body: fd });
+                const json = await res.json();
+                if (!json.success) throw new Error(json.error || 'Scan failed.');
+                renderReport(json.data, json.meta);
+            } catch (err) {
+                alert('Forensic scan failed: ' + err.message);
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+                btn.disabled = false;
+                btn.textContent = 'Run Forensic Scan →';
+            }
+        }
+
+        // ── DEMO MODE ─────────────────────────────────────────────────────
+        async function runDemoMode() {
+            const demoBtn = document.getElementById('demo-btn');
+            demoBtn.disabled = true;
+            demoBtn.textContent = 'Loading Demo...';
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('report-wrap').style.display = 'none';
+            document.getElementById('loader').querySelector('p').textContent =
+                'LOADING DEMO PROFILE: ARJUN MEHTA · MID-LEVEL ENGINEER...';
+
+            try {
+                const res = await fetch('/scan/demo', { method: 'GET' });
+                const json = await res.json();
+                if (!json.success) throw new Error(json.error || 'Demo load failed.');
+                renderReport(json.data, json.meta, true);
+            } catch (err) {
+                alert('Demo load failed: ' + err.message);
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('loader').querySelector('p').textContent =
+                    'FORENSIC ANALYSIS IN PROGRESS...';
+                demoBtn.disabled = false;
+                demoBtn.textContent = '⚡ Run Demo Mode';
+            }
+        }
+
+        // ── RENDER REPORT ─────────────────────────────────────────────────
+        // Every field goes through a safe accessor — nothing can display as 0 or undefined.
+        function renderReport(data, meta, isDemo = false) {
+            const fr = safeObj(data.forensic_report);
+            const rel = safeObj(fr.reliability);
+            const dig = safeObj(fr.digital_activity);
+            const em = safeObj(fr.email_integrity);
+            const iden = safeObj(fr.identity);
+            const anom = safeObj(fr.anomalies);
+            const frMeta = safeObj(fr.meta);
+
+            const hi = safeObj(data.hiring_intelligence);
+            const prop = safeObj(hi.proportionality);
+            const cons = safeObj(hi.consistency);
+            const stage = safeObj(hi.career_stage);
+            const verdict = safeObj(hi.verdict);
+            const cand = safeObj(data.candidate);
+            const dom = safeObj(data.domain);
+            const comps = safeObj(rel.components);
+
+            const RISK_COLORS = { Low: '#16a34a', Moderate: '#f59e0b', Elevated: '#ea580c', High: '#dc2626' };
+            const hr = safeStr(rel.risk_level, 'Moderate');
+            const rc = RISK_COLORS[hr] || '#888';
+
+            // ── HERO STRIP ────────────────────────────────────────────────
+            const shadowVal = safeNum(rel.shadow_score, null);
+            setText('shadow-score', shadowVal !== null ? shadowVal : '—');
+            setText('risk-level-sub', `RISK: ${hr}`);
+            setText('career-stage', safeStr(stage.stage, 'Unknown'));
+            const stageConf = safeNum(stage.confidence, null);
+            setText('stage-confidence', stageConf !== null
+                ? `${stageConf}% classification confidence`
+                : 'Classification in progress');
+            const sysConf = safeNum(frMeta.system_confidence,
+                safeNum(verdict.system_confidence, null));
+            setText('sys-confidence', sysConf !== null ? `${sysConf}%` : '—');
+
+            // ── CARD RISK BORDER ──────────────────────────────────────────
+            const wrap = document.getElementById('report-wrap');
+            wrap.style.borderTop = `10px solid ${rc}`;
+            ['Low', 'Moderate', 'Elevated', 'High'].forEach(r => wrap.classList.remove(`risk-${r}`));
+            wrap.classList.add(`risk-${hr}`);
+
+            // ── CANDIDATE HEADER ──────────────────────────────────────────
+            const candName = safeStr(cand.name, 'Name Not Extracted');
+            const domainLbl = safeStr(dom.domain, 'Unknown Domain');
+            const stageLbl = safeStr(stage.stage, '?');
+            setText('candidate-name', candName);
+            document.getElementById('candidate-badges').innerHTML =
+                badge('#0a0a0a', '#fff', domainLbl) +
+                badge('#1a1a2e', '#aaf', `${stageLbl} · ${stageConf !== null ? stageConf + '%' : '?'} conf`) +
+                (isDemo ? badge('#059669', '#fff', 'DEMO MODE') : '');
+
+            const rb = document.getElementById('risk-badge');
+            rb.textContent = `RISK: ${hr}`;
+            rb.style.color = rc;
+            rb.style.borderColor = rc;
+
+            const ts = safeStr(frMeta.scan_timestamp, new Date().toISOString());
+            const lat = safeStr(frMeta.latency_seconds, '—');
+            setText('scan-ts', `Scanned: ${ts} · ${lat}s`);
+
+            // ── NARRATIVE ─────────────────────────────────────────────────
+            setText('narrative-box', safeStr(fr.honest_narrative,
+                safeStr(verdict.full_verdict, 'Narrative data unavailable for this profile.')));
+
+            // ── SHADOW SCORE BARS ─────────────────────────────────────────
+            // GitHub: if no GitHub, show 20 (the "No Activity" base)
+            const ghVal = safeNum(comps.github_score,
+                dig.github_exists === false ? 20 : null);
+            setScore('gh-score', 'gh-bar', ghVal);
+            setScore('em-score', 'em-bar', safeNum(comps.email_score));
+            setScore('id-score', 'id-bar', safeNum(comps.identity_score));
+
+            // ── INTELLIGENCE PULSE LOG ────────────────────────────────────
+            // Every row uses safeStr/safeNum so nothing renders as 0 or undefined.
+            const ghExists = dig.github_exists === true;
+            const repoCt = safeNum(dig.repo_count, 0);
+            const topLang = safeStr(dig.top_language, 'No repos');
+            const commitDays = dig.last_commit_days_ago;  // keep raw for comparison
+            const commitNum = safeNum(commitDays, null);
+            const ipqsScore = safeNum(em.ipqs_fraud_score, 0);
+            const anonProb = safeNum(anom.anomaly_probability, 0);
+            const infIdx = safeNum(prop.inflation_index, 0);
+
+            const pulseRows = [
+                {
+                    metric: 'Identity Correspondence',
+                    value: safeNum(iden.fuzzy_match_score, null) !== null
+                        ? `${iden.fuzzy_match_score}%` : 'No Reference Handle',
+                    prov: safeStr(iden.matching_engine, 'difflib'),
+                    trust: safeStr(iden.correspondence_level, 'Moderate')
+                },
+                {
+                    metric: 'Digital Activity Profile',
+                    value: ghExists
+                        ? `${repoCt} repo${repoCt !== 1 ? 's' : ''} · ${topLang}`
+                        : '0% — No GitHub Profile',
+                    prov: 'github.api',
+                    trust: safeStr(dig.activity_trust_level, ghExists ? 'Moderate' : 'Low Activity')
+                },
+                {
+                    metric: 'Last Commit Recency',
+                    value: commitNum !== null
+                        ? `${commitNum}d ago` : 'No Activity Logged',
+                    prov: 'github.api',
+                    trust: commitTrust(commitNum)
+                },
+                {
+                    metric: 'Email Integrity',
+                    value: safeStr(em.domain, 'Not Provided'),
+                    prov: 'hunter + ipqs',
+                    trust: safeStr(em.domain_reputation, 'Unknown')
+                },
+                {
+                    metric: 'Email Fraud Index',
+                    value: em.email ? `IPQS: ${ipqsScore}/100` : 'No Email Provided',
+                    prov: 'ipqs_service',
+                    trust: fraudTrust(ipqsScore)
+                },
+                {
+                    metric: 'Anomaly Probability',
+                    value: `${anonProb}%`,
+                    prov: 'forensic_engine',
+                    trust: anonProb < 20 ? 'Trusted' : anonProb < 50 ? 'Moderate' : 'Low'
+                },
+                {
+                    metric: 'Claim Proportionality',
+                    value: safeStr(prop.proportionality_verdict, 'Not Assessed'),
+                    prov: 'hiring_intelligence',
+                    trust: inflationTrust(infIdx)
+                },
+                {
+                    metric: 'Internal Coherence',
+                    value: safeNum(cons.coherence_score, null) !== null
+                        ? `${cons.coherence_score}/100` : 'N/A',
+                    prov: 'hiring_intelligence',
+                    trust: safeStr(cons.verdict, 'Moderate')
+                }
+            ];
+
+            document.getElementById('pulse-body').innerHTML = pulseRows.map(r => `
+                <tr>
+                  <td class="metric-name">${r.metric}</td>
+                  <td class="metric-value">${r.value}</td>
+                  <td style="font-family:var(--mono);font-size:0.65rem;color:#aaa;">${r.prov}</td>
+                  <td>${trustBadge(r.trust)}</td>
+                </tr>`).join('');
+
+            // ── CORE METRICS CARDS ────────────────────────────────────────
+            const core = safeObj(hi.core_metrics);
+            const coreDef = [
+                { label: 'Trust Score', level: safeStr(core.trust_score, '0') + '/100', note: 'Fraud probability inverse' },
+                { label: 'Evidence Strength', level: safeStr(core.evidence_strength, 'Unknown'), note: 'Skill usage & footprint' },
+                { label: 'Validation Level', level: safeStr(core.validation_required_level, 'Unknown'), note: 'Required interview depth' }
+            ];
+
+            document.getElementById('tri-risk').innerHTML = coreDef.map(t => {
+                const lv = t.level;
+                let col = '#16a34a'; // default green
+                if (t.label === 'Validation Level') {
+                    col = lv === 'High' ? '#dc2626' : lv === 'Medium' ? '#f59e0b' : '#16a34a';
+                } else if (t.label === 'Evidence Strength') {
+                    col = lv === 'Weak' ? '#dc2626' : lv === 'Moderate' ? '#f59e0b' : '#16a34a';
+                } else if (t.label === 'Trust Score') {
+                    const s = parseInt(lv);
+                    col = s < 30 ? '#dc2626' : s < 70 ? '#f59e0b' : '#16a34a';
+                }
+
+                return `<div class="tri-card" style="border-top:3px solid ${col}">
+                  <div class="tc-label">${t.label}</div>
+                  <div class="tc-level" style="color:${col}">${lv}</div>
+                  <div class="tc-note">${t.note}</div>
+                </div>`;
+            }).join('');
+
+            // ── ANOMALY FLAGS ─────────────────────────────────────────────
+            const flags = safeArr(anom.flags);
+            setText('anomaly-hdr',
+                `Anomaly Detection · ${flags.length} Flag${flags.length !== 1 ? 's' : ''} · ${anonProb}% Probability`);
+            document.getElementById('anomaly-list').innerHTML = flags.length === 0
+                ? `<div class="no-anomalies">✓ No structural anomalies detected. All signal dimensions within expected parameters.</div>`
+                : flags.map(f => `<div class="anomaly-flag"><span class="flag-icon">⚠</span>${f}</div>`).join('');
+
+            // ── SHA-256 HASH ──────────────────────────────────────────────
+            setText('hash-value', safeStr(frMeta.report_hash_sha256, 'Hash not generated'));
+
+            document.getElementById('report-wrap').style.display = 'block';
+            document.getElementById('report-wrap').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ── UTILITIES ─────────────────────────────────────────────────────
+        function setText(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+
+        function setScore(valId, barId, score) {
+            const s = (score !== null && score !== undefined) ? score : 0;
+            setText(valId, s + '/100');
+            setTimeout(() => {
+                const bar = document.getElementById(barId);
+                if (bar) bar.style.width = s + '%';
+            }, 100);
+        }
+
+        function badge(bg, fg, text) {
+            return `<span style="background:${bg};color:${fg};font-size:0.65rem;font-weight:700;padding:3px 10px;border-radius:3px;letter-spacing:0.06em;">${text}</span>`;
+        }
+
+        function trustBadge(level) {
+            const map = {
+                'Highly Trusted': 'trust-high',
+                'Trusted': 'trust-high',
+                'Strong': 'trust-high',
+                'High Coherence': 'trust-high',
+                'Moderate': 'trust-moderate',
+                'No Data': 'trust-moderate',
+                'Low': 'trust-low',
+                'Low Activity': 'trust-low',
+                'No Activity': 'trust-low',
+                'Elevated': 'trust-elevated',
+                'Weak': 'trust-low',
+                'No Match': 'trust-low'
+            };
+            const key = level || 'N/A';
+            const cls = map[key] || 'trust-moderate';
+            return `<span class="trust-badge ${cls}">${key}</span>`;
+        }
+
+        function mintBadge() {
+            const hash = document.getElementById('hash-value').textContent;
+            if (!hash || hash === '—' || hash === 'Hash not generated') {
+                alert('No report loaded yet. Run a scan first.'); return;
+            }
+            const short = '0x' + hash.substring(0, 8).toUpperCase() + '...' + hash.slice(-4).toUpperCase();
+            alert(`✓ Verification Badge Minted (Simulated)\n\nProof-of-Check: ${short}\nFull SHA-256: ${hash}\n\nIn production, this hash is committed to a Polygon smart contract as an immutable proof-of-check record.`);
+        }
+    </script>
+</body>
+
+</html>

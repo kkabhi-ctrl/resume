@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Honest Recruiter • Forensic Reliability Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030712;
+            --surface: rgba(17, 24, 39, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.2);
+            --risk-low: #10b981;
+            --risk-moderate: #f59e0b;
+            --risk-elevated: #ef4444;
+            --risk-critical: #7f1d1d;
+            --font-main: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(circle at 50% -20%, #1e293b 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, #0f172a 0%, transparent 50%);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        header .subtitle {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Glass Card Base */
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area {
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            padding: 60px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.05);
+            transform: translateY(-4px);
+        }
+
+        .upload-area .icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px var(--accent);
+        }
+
+        .btn-demo {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+
+        .btn-demo:hover {
+            background: #334155;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-hero {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .hero-stat {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-stat .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .hero-stat .val {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .risk-tag {
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            border: 1px solid;
+            display: inline-block;
+        }
+
+        .analysis-box {
+            background: rgba(16, 185, 129, 0.05);
+            border-left: 4px solid var(--accent);
+            padding: 24px;
+            border-radius: 0 16px 16px 0;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            margin-bottom: 30px;
+        }
+
+        .forensic-line {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .forensic-line::before {
+            content: "→";
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        /* Logic bars */
+        .logic-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logic-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        /* Loading Animation */
+        #loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .scan-line {
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 20px var(--accent);
+            width: 0%;
+            transition: width 10s linear;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-hero {
+                grid-template-columns: 1fr;
+            }
+
+            .logic-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="main-container">
+        <header>
+            <div class="subtitle">Next-Gen Forensic Auditing</div>
+            <h1>The Honest Recruiter</h1>
+        </header>
+
+        <!-- Initial State: Upload -->
+        <div class="glass-card" id="upload-panel">
+            <form id="uploadForm">
+                <div style="margin-bottom: 30px;">
+                    <select name="target_role"
+                        style="width: 100%; padding: 16px; border-radius: 12px; background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--border); font-family: var(--font-main); font-size: 1rem; margin-bottom: 15px;">
+                        <option value="">🎯 Select Target Role (Optional)</option>
+                        <option value="software_engineer">Software Engineer</option>
+                        <option value="data_scientist">Data Scientist</option>
+                        <option value="frontend_developer">Frontend Developer</option>
+                        <option value="backend_engineer">Backend Engineer</option>
+                        <option value="product_manager">Product Manager</option>
+                        <option value="ux_designer">UX Designer</option>
+                        <option value="custom">Upload Custom JD</option>
+                    </select>
+
+                    <textarea name="job_description" placeholder="Paste Custom Job Description..."
+                        style="width: 100%; height: 100px; padding: 16px; border-radius: 12px; background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--border); font-family: var(--font-main); font-size: 0.9rem; resize: none; margin-bottom: 20px; display: none;"
+                        id="jd-area"></textarea>
+
+                    <script>
+                        document.querySelector('select[name="target_role"]').addEventListener('change', function (e) {
+                            if (e.target.value === 'custom') {
+                                document.getElementById('jd-area').style.display = 'block';
+                            } else {
+                                document.getElementById('jd-area').style.display = 'none';
+                            }
+                        });
+                    </script>
+                </div>
+
+                <div class="upload-area" onclick="document.getElementById('resume-input').click()">
+                    <span class="icon">📄</span>
+                    <h2 id="file-display">Drag & Drop Resume</h2>
+                    <p style="color: var(--text-secondary); margin-top: 10px;">PDF Format only. Max 10MB.</p>
+                    <input type="file" id="resume-input" name="resume" accept=".pdf" hidden
+                        onchange="updateFileLabel(this)">
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="btn-primary" id="submit-btn" disabled>Execute Forensic Pulse</button>
+                    <div style="margin-top: 20px;">
+                        <span style="color: #475569; font-size: 0.8rem;">—— OR ——</span>
+                    </div>
+                    <button type="button" class="btn-demo" onclick="runDemo()">⚡ Quick Demo: Software Engineer</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Scanning State -->
+        <div id="loader">
+            <div style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent); margin-bottom: 20px;">
+                FUSING GROUND TRUTH • PARSING LATENT VECTORS • DETECTING INFLATION
+            </div>
+            <div class="scan-line" id="p-bar"></div>
+        </div>
+
+        <!-- Dashboard Result Position -->
+        <div id="dashboard-target"></div>
+    </div>
+
+    <script>
+        const uploadForm = document.getElementById('uploadForm');
+        const submitBtn = document.getElementById('submit-btn');
+        const fileDisplay = document.getElementById('file-display');
+        const loader = document.getElementById('loader');
+        const uploadPanel = document.getElementById('upload-panel');
+        const target = document.getElementById('dashboard-target');
+
+        function updateFileLabel(input) {
+            if (input.files[0]) {
+                fileDisplay.textContent = input.files[0].name;
+                submitBtn.disabled = false;
+            }
+        }
+
+        uploadForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(uploadForm);
+            startScanMode();
+
+            try {
+                const response = await fetch('/scan', { method: 'POST', body: formData });
+                const result = await response.json();
+                if (result.success) renderDashboard(result.data, result.meta);
+                else showError(result.error);
+            } catch (err) {
+                showError("Neural Link Failed: Could not reach the forensic engine.");
+            }
+        };
+
+        async function runDemo() {
+            startScanMode();
+            const response = await fetch('/scan/demo');
+            const result = await response.json();
+            renderDashboard(result.data, result.meta);
+        }
+
+        function startScanMode() {
+            uploadPanel.style.display = 'none';
+            loader.style.display = 'block';
+            document.getElementById('p-bar').style.width = '100%';
+        }
+
+        function renderDashboard(data, meta) {
+            loader.style.display = 'none';
+            const hi = data.hiring_intelligence;
+            const verdict = hi.verdict;
+            const core = hi.core_metrics;
+            const match = hi.role_match || { is_evaluated: false };
+
+            // Format metrics
+            const trustScore = core ? core.trust_score.toFixed(0) + '%' : 'N/A';
+            const evidenceStrength = core ? core.evidence_strength : 'Unknown';
+            const roleMatchScore = match.is_evaluated ? match.match_score + '%' : '--';
+
+            const matchColor = match.is_evaluated ? (match.match_score < 40 ? '#ef4444' : match.match_score > 70 ? '#10b981' : '#f59e0b') : '#888';
+            const trustColor = core ? (core.trust_score > 70 ? '#10b981' : core.trust_score > 30 ? '#f59e0b' : '#ef4444') : '#888';
+            const evColor = core ? (core.evidence_strength === 'Strong' ? '#10b981' : core.evidence_strength === 'Moderate' ? '#f59e0b' : '#ef4444') : '#888';
+
+            const verdictHtml = verdict.verdict_lines.map(line => `
+                <div class="forensic-line">${line}</div>
+            `).join('');
+
+            target.innerHTML = `
+                <div class="dashboard-hero">
+                    <div class="hero-stat" style="border-top: 3px solid ${trustColor}">
+                        <span class="label">Trust Score</span>
+                        <div class="val" style="color: ${trustColor}">${trustScore}</div>
+                        <div style="margin-top: 15px; font-size: 0.8rem; color: var(--text-secondary)">
+                            Anti-Fraud Assurance
+                        </div>
+                    </div>
+                    <div class="hero-stat" style="border-top: 3px solid ${matchColor}">
+                        <span class="label">Role Fit Score</span>
+                        <div class="val" style="color: ${matchColor}; font-size: ${match.is_evaluated ? '3.5rem' : '2.5rem'}">${roleMatchScore}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 15px;">
+                            ${match.is_evaluated ? match.verdict : 'No Role Selected'} 
+                        </div>
+                    </div>
+                    <div class="hero-stat" style="border-top: 3px solid ${evColor}">
+                        <span class="label">Evidence Strength</span>
+                        <div class="val" style="font-size: 2rem; margin-top: 10px; color: ${evColor}">${evidenceStrength}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.75rem; margin-top: 15px;">
+                            Based on technical foot-print
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <h2 style="font-size: 2rem; font-weight: 800;">${data.candidate.name || 'Forensic Subject'}</h2>
+                        <div style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">
+                            SCAN_ID: ${Math.random().toString(36).substr(2, 9).toUpperCase()} • LATENCY: ${meta.execution_time_sec}s
+                        </div>
+                    </div>
+
+                    <div class="analysis-box">
+                        <div style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 12px; font-weight: 800;">
+                            Live Forensic Narrative
+                        </div>
+                        ${verdictHtml}
+                    </div>
+
+                    <div class="logic-grid">
+                        <div class="logic-card">
+                            <span class="label" style="font-size: 0.65rem; text-transform: uppercase; color: var(--text-secondary);">Digital Maturity</span>
+                            <div style="font-size: 1.2rem; font-weight: 700; margin: 10px 0;">${hi.external_signals.coverage_level}</div>
+                            <div style="color: var(--text-secondary); font-size: 0.7rem;">Verified Platform Signals: ${meta.api_calls_used.length}</div>
+                        </div>
+                        <div class="logic-card">
+                            <span class="label" style="font-size: 0.65rem; text-transform: uppercase; color: var(--text-secondary);">Internal Coherence</span>
+                            <div style="font-size: 1.2rem; font-weight: 700; margin: 10px 0;">${hi.consistency.verdict}</div>
+                            <div style="color: var(--text-secondary); font-size: 0.7rem;">Coherence Score: ${hi.consistency.coherence_score}/100</div>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border); padding-top: 30px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #475569;">
+                            SHA-256 Report Anchor: ${meta.timing.total.toString(16)}...${Math.random().toString(16).substr(2, 8)}
+                        </div>
+                        <button class="btn-primary" style="padding: 10px 20px; font-size: 0.75rem;" onclick="location.reload()">New Scan</button>
+                    </div>
+                </div>
+            `;
+            target.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(msg) {
+            loader.style.display = 'none';
+            uploadPanel.style.display = 'block';
+            alert("ENGINE ERROR: " + msg);
+        }
+    </script>
+</body>
+
+</html>

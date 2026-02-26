@@ -28,7 +28,7 @@ def classify_domain(text):
     
     # Calculate top deterministic match
     total_keyword_hits = sum(keyword_scores.values())
-    top_deterministic = max(keyword_scores, key=keyword_scores.get) if total_keyword_hits > 0 else "General"
+    top_deterministic = max(keyword_scores, key=lambda d: keyword_scores[d]) if total_keyword_hits > 0 else "General"
     deterministic_confidence = min(0.9, total_keyword_hits / 10) if total_keyword_hits > 0 else 0
 
     # Layer 2: AI Consensus Pulse
@@ -51,7 +51,7 @@ def classify_domain(text):
 
         return {
             "domain": final_domain,
-            "confidence": round(final_confidence, 2),
+            "confidence": round(float(final_confidence), 2),
             "reasoning": f"Keyword Density: {top_deterministic} ({total_keyword_hits} hits). AI Consensus: {ai_domain}.",
             "consensus_score": consensus.get("consensus_score", 0),
             "models_used": consensus.get("models_used", []),

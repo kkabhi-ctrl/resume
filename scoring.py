@@ -61,7 +61,7 @@ def calculate_reliability_index(resume_data, github_data, linkedin_data, fraud_d
     
     # Apply Fraud Penalty
     penalty = fraud_data.get("risk_score", 0)
-    final_reliability = max(0, min(100, overall_index - penalty))
+    final_reliability = max(0.0, min(100.0, overall_index - penalty))
     
     return {
         "authenticity_score": authenticity_score,

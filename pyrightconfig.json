@@ -1,0 +1,25 @@
+{
+    "venvPath": "c:\\Users\\kabhi\\App Development\\resume",
+    "venv": "venv",
+    "include": [
+        "extraction_service",
+        "ingestion_service",
+        "domain_service",
+        "verification_service",
+        "hiring_intelligence_engine",
+        "forensic_engine",
+        "ml_engine",
+        "career_stage_engine",
+        "."
+    ],
+    "executionEnvironments": [
+        {
+            "root": ".",
+            "extraPaths": [
+                "."
+            ]
+        }
+    ],
+    "typeCheckingMode": "off",
+    "reportMissingImports": false
+}

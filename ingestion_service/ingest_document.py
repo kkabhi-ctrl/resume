@@ -36,7 +36,7 @@ def pdf_to_images(file_bytes, dpi=300, max_pages=15):
         for page_num in range(min(len(doc), max_pages)):
             page = doc[page_num]
             pix = page.get_pixmap(dpi=dpi)
-            img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
             
             buffer = io.BytesIO()
             img.save(buffer, format="PNG")
@@ -70,7 +70,7 @@ def extract_text_layers(file_bytes):
                 return "", "encrypted", 0
         pages_processed = len(doc)
         for page in doc:
-            raw_text += page.get_text("text")
+            raw_text += str(page.get_text("text"))
         doc.close()
         if len(raw_text.strip()) >= 500:
             method = "pymupdf_text"
@@ -88,7 +88,7 @@ def extract_text_layers(file_bytes):
                 blocks = page.get_text("blocks")
                 for b in blocks:
                     if b[6] == 0:
-                        block_text += b[4]
+                        block_text += str(b[4])
             doc.close()
             if len(block_text.strip()) > len(raw_text.strip()):
                 raw_text = block_text

@@ -95,7 +95,8 @@ def call_groq_audit(text, task_type, domain_hint):
             response_format={"type": "json_object"},
             temperature=0.1
         )
-        return json.loads(completion.choices[0].message.content)
+        content = completion.choices[0].message.content
+        return json.loads(content) if content else None
     except Exception as e:
         print(f"Groq Forensic Fault: {e}")
         return None

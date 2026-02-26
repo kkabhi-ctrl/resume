@@ -466,8 +466,101 @@
                         <button class="btn-primary" style="padding: 10px 20px; font-size: 0.75rem;" onclick="location.reload()">New Scan</button>
                     </div>
                 </div>
+
+                <!-- BLOCKCHAIN ANCHORING MODULE -->
+                <!-- Only render if blockchain_receipt exists -->
+                ${data.blockchain_receipt ? `
+                <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(3, 7, 18, 0.8);">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                        <span style="font-size: 1.5rem;">🔗</span>
+                        <h3 style="font-size: 1.2rem; font-weight: 800; color: #10b981; letter-spacing: 0.05em; text-transform: uppercase;">Immutable Blockchain Proof</h3>
+                    </div>
+                    
+                    <div style="background: rgba(0,0,0,0.5); border-radius: 12px; padding: 20px; margin-bottom: 20px; font-family: var(--font-mono); font-size: 0.8rem; overflow-wrap: break-word;">
+                        <div style="margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary);">Network:</span> 
+                            <span style="color: #fff; font-weight: bold;">Ethereum Sepolia Testnet</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary);">Candidate ID:</span> 
+                            <span style="color: #e2e8f0;">${data.blockchain_receipt.candidate_id}</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary);">SHA-256 Document Hash:</span><br/>
+                            <span style="color: #38bdf8; font-weight: bold;">${data.blockchain_receipt.file_hash}</span>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-secondary);">Transaction Hash:</span><br/>
+                            <a href="https://sepolia.etherscan.io/tx/${data.blockchain_receipt.transaction_hash}" target="_blank" style="color: #10b981; text-decoration: none; font-weight: bold;">
+                                ${data.blockchain_receipt.transaction_hash} ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- TAMPER SIMULATION AREA -->
+                    <div style="border-top: 1px dashed var(--border); padding-top: 25px; margin-top: 25px;">
+                        <h4 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 15px; letter-spacing: 0.1em;">🚨 Interactive Tamper Testing Sandbox</h4>
+                        <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 15px;">Modify the JSON intelligence block below and click 'Verify' to test if the blockchain catches the forgery.</p>
+                        
+                        <textarea id="tamper-data" style="width: 100%; height: 150px; padding: 15px; border-radius: 8px; background: rgba(0,0,0,0.8); color: #a3e635; border: 1px solid rgba(255,255,255,0.1); font-family: var(--font-mono); font-size: 0.75rem; resize: vertical; margin-bottom: 15px;">${data.raw_intelligence_json}</textarea>
+                        
+                        <button id="verify-tamper-btn" class="btn-demo" style="margin-top: 0; border-color: var(--accent); color: var(--accent);">Test Blockchain Verification</button>
+                        
+                        <div id="tamper-result" style="margin-top: 20px; padding: 15px; border-radius: 8px; display: none; font-weight: bold;">
+                            <!-- JS Injection -->
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
             `;
             target.scrollIntoView({ behavior: 'smooth' });
+
+            // Setup Event Listener if module was rendered
+            if (data.blockchain_receipt) {
+                document.getElementById('verify-tamper-btn').addEventListener('click', async () => {
+                    const resultDiv = document.getElementById('tamper-result');
+                    const textareaData = document.getElementById('tamper-data').value;
+
+                    resultDiv.style.display = 'block';
+                    resultDiv.style.background = 'rgba(255,255,255,0.05)';
+                    resultDiv.style.color = '#fff';
+                    resultDiv.innerHTML = 'Mining verification block... ⏳';
+
+                    try {
+                        // We utilize the interview endpoint because it natively expects arbitrary JSON data vs PDF files 
+                        const response = await fetch('/api/blockchain/verify-interview', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                candidate_id: data.blockchain_receipt.candidate_id,
+                                evaluation_data: JSON.parse(textareaData)
+                            })
+                        });
+                        const res = await response.json();
+
+                        if (res.success) {
+                            if (res.is_valid) {
+                                resultDiv.style.background = 'rgba(16, 185, 129, 0.2)';
+                                resultDiv.style.color = '#10b981';
+                                resultDiv.innerHTML = '✅ <span style="text-transform: uppercase;">Match Confirmed:</span> No tampering detected. The hashes identical.';
+                            } else {
+                                resultDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+                                resultDiv.style.color = '#ef4444';
+                                resultDiv.innerHTML = '❌ <span style="text-transform: uppercase;">Forgery Detected:</span> The provided data does not match the immutable hash originally anchored to the blockchain!';
+                            }
+                            // Show off the hash difference
+                            resultDiv.innerHTML += `<div style="margin-top: 10px; font-family: var(--font-mono); font-size: 0.7rem; color: #94a3b8; font-weight: normal;">
+                                <div><strong>Original Anchor:</strong> <br/>${data.blockchain_receipt.file_hash}</div>
+                                <div style="margin-top:5px;"><strong>Calculated Hash:</strong> <br/>${res.interview_hash_checked}</div>
+                           </div>`;
+                        } else {
+                            resultDiv.innerHTML = '⚠️ API Error: ' + res.error;
+                        }
+                    } catch (err) {
+                        resultDiv.innerHTML = '⚠️ Verification Failed to Execute.';
+                    }
+                });
+            }
         }
 
         function showError(msg) {

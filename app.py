@@ -2,6 +2,7 @@ from runtime_fix import *
 
 import os
 import time
+import json
 import concurrent.futures
 from typing import Any, Dict, List
 from flask import Flask, render_template, request, jsonify
@@ -203,6 +204,17 @@ def scan_resume():
         meta["ai_models_used"] = list(set(meta["ai_models_used"]))
         meta["execution_time_sec"] = float(f"{timing['total'] / 1000.0:.2f}")
 
+        # 6. Blockchain Anchoring (Create Digital Footprint immediately)
+        candidate_identity = entities.get("identity", {}).get("name", "Unknown_Candidate").replace(" ", "_")
+        candidate_id = f"SCAN_{candidate_identity}_{int(time.time())}"
+        
+        # We will anchor the core intelligence JSON as the "certificate" of truth.
+        intelligence_str = json.dumps(intelligence, sort_keys=True)
+        intel_hash = blockchain.get_hash(intelligence_str)
+        
+        # Fire and forget (will block briefly for tx to submit)
+        b_receipt = blockchain.store_certificate_hash(candidate_id, intel_hash)
+
         return jsonify({
             "success": True,
             "data": {
@@ -215,7 +227,10 @@ def scan_resume():
                 },
                 "verification": verification,
                 "hiring_intelligence": intelligence,
-                "forensic_report": forensic
+                "forensic_report": forensic,
+                "blockchain_receipt": b_receipt,
+                # Include raw structured intelligence for frontend tamper testing
+                "raw_intelligence_json": intelligence_str 
             },
             "meta": meta,
             "error": None
@@ -417,7 +432,14 @@ def demo_scan():
                     "system_confidence": 88
                 }
             },
-            "forensic_report": demo_report
+            "forensic_report": demo_report,
+            "blockchain_receipt": {
+                "success": True, 
+                "transaction_hash": "0xfe3a1b...d9b8e2a",
+                "candidate_id": "SCAN_Demo_123",
+                "file_hash": "0x5b3c...2f1a"
+            },
+            "raw_intelligence_json": "{ \"mock\": \"data\" }"
         },
         "meta": {
             "api_calls_used": ["ingestion:pymupdf", "github", "hunter", "ipqs"],
@@ -445,6 +467,151 @@ def demo_scan():
         },
         "error": None
     })
+
+# ==============================================================================
+# BLOCKCHAIN VERIFICATION MODULE ENDPOINTS
+# ==============================================================================
+import blockchain
+import json
+
+@app.route('/api/blockchain/store-certificate', methods=['POST'])
+def store_certificate():
+    try:
+        if 'certificate' not in request.files or 'candidate_id' not in request.form:
+            return jsonify({"success": False, "error": "Missing certificate file or candidate_id"}), 400
+        
+        file = request.files['certificate']
+        candidate_id = request.form['candidate_id']
+        file_bytes = file.read()
+        
+        # Hash the PDF file
+        file_hash = blockchain.get_hash(file_bytes)
+        
+        # Store on Sepolia
+        result = blockchain.store_certificate_hash(candidate_id, file_hash)
+        if result.get("success"):
+            return jsonify(result), 200
+        return jsonify(result), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route('/api/blockchain/verify-certificate', methods=['POST'])
+def verify_certificate():
+    try:
+        if 'certificate' not in request.files or 'candidate_id' not in request.form:
+            return jsonify({"success": False, "error": "Missing certificate file or candidate_id"}), 400
+            
+        file = request.files['certificate']
+        candidate_id = request.form['candidate_id']
+        file_bytes = file.read()
+        
+        # Hash the PDF file
+        file_hash = blockchain.get_hash(file_bytes)
+        
+        # Check against Sepolia
+        result = blockchain.verify_certificate_hash(candidate_id, file_hash)
+        if result.get("success"):
+            return jsonify(result), 200
+        return jsonify(result), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route('/api/blockchain/store-interview', methods=['POST'])
+def store_interview():
+    try:
+        data = request.json
+        if not data or 'candidate_id' not in data or 'evaluation_data' not in data:
+            return jsonify({"success": False, "error": "JSON body requires 'candidate_id' and 'evaluation_data'"}), 400
+            
+        candidate_id = data['candidate_id']
+        # Serialize dict to string safely for hashing
+        eval_str = json.dumps(data['evaluation_data'], sort_keys=True)
+        eval_hash = blockchain.get_hash(eval_str)
+        
+        result = blockchain.store_interview_hash(candidate_id, eval_hash)
+        if result.get("success"):
+            return jsonify(result), 200
+        return jsonify(result), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route('/api/blockchain/verify-interview', methods=['POST'])
+def verify_interview():
+    try:
+        data = request.json
+        if not data or 'candidate_id' not in data or 'evaluation_data' not in data:
+            return jsonify({"success": False, "error": "JSON body requires 'candidate_id' and 'evaluation_data'"}), 400
+            
+        candidate_id = data['candidate_id']
+        eval_str = json.dumps(data['evaluation_data'], sort_keys=True)
+        eval_hash = blockchain.get_hash(eval_str)
+        
+        result = blockchain.verify_interview_hash(candidate_id, eval_hash)
+        if result.get("success"):
+            return jsonify(result), 200
+        return jsonify(result), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+# ==============================================================================
+# TRUSTLESS CERTIFICATE VERIFICATION WORKFLOW ENDPOINTS
+# ==============================================================================
+
+@app.route('/store-original-certificate', methods=['POST'])
+def store_original_certificate():
+    """
+    Called by the Institution to anchor the original certificate hash.
+    """
+    try:
+        if 'certificate' not in request.files or 'candidate_id' not in request.form:
+            return jsonify({"success": False, "error": "Missing certificate file or candidate_id"}), 400
+            
+        file = request.files['certificate']
+        candidate_id = request.form['candidate_id']
+        file_bytes = file.read()
+        
+        file_hash = blockchain.get_hash(file_bytes)
+        result = blockchain.store_certificate_hash(candidate_id, file_hash)
+        
+        if result.get("success"):
+            return jsonify(result), 200
+        return jsonify(result), 500
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/verify-recruiter-certificate', methods=['POST'])
+def verify_recruiter_certificate():
+    """
+    Called by the Recruiter via the UI upload form to check certificate authenticity.
+    Returns Jinja rendered template with the result, NOT raw JSON.
+    """
+    try:
+        if 'certificate' not in request.files or 'candidate_id' not in request.form:
+            return render_template('resume_upload.html', verification_error="Missing certificate file or candidate_id")
+            
+        file = request.files['certificate']
+        candidate_id = request.form['candidate_id']
+        file_bytes = file.read()
+        
+        file_hash = blockchain.get_hash(file_bytes)
+        result = blockchain.verify_certificate_hash(candidate_id, file_hash)
+        
+        if result.get("success"):
+            is_verified = result.get("is_valid", False)
+            if is_verified:
+                return render_template('resume_upload.html', verification_status="VERIFIED", candidate_id=candidate_id)
+            else:
+                return render_template('resume_upload.html', verification_status="TAMPERED", candidate_id=candidate_id)
+        else:
+            return render_template('resume_upload.html', verification_error=result.get("error", "Unknown blockchain error"))
+            
+    except Exception as e:
+        return render_template('resume_upload.html', verification_error=str(e))
+
+@app.route('/resume-upload')
+def resume_upload_page():
+    return render_template('resume_upload.html')
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)

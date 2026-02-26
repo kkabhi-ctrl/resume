@@ -105,7 +105,8 @@ def call_gemini_fallback(text, fields):
             contents=prompt,
         )
 
-        raw_text = response.text.strip().replace("```json", "").replace("```", "").strip()
+        raw_content = response.text or ""
+        raw_text = raw_content.strip().replace("```json", "").replace("```", "").strip()
         return json.loads(raw_text)
     except Exception as e:
         print(f"AI Fallback Error: {e}")

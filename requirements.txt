@@ -7,5 +7,11 @@ requests
 python-dotenv
 flask-cors
 groq
+google-genai
 pillow
 redis
+joblib
+numpy
+pandas
+scikit-learn
+rapidfuzz

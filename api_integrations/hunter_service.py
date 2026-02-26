@@ -1,35 +1,46 @@
-import os
-import requests
-from dotenv import load_dotenv
+import re
 
-load_dotenv()
-
-HUNTER_API_KEY = os.getenv("HUNTER_API_KEY")
+# Known free email providers (not necessarily unprofessional, but not corporate)
+FREE_PROVIDERS = {
+    'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com',
+    'icloud.com', 'me.com', 'mac.com', 'protonmail.com', 'zoho.com',
+    'yandex.com', 'mail.com', 'gmx.com'
+}
 
 def verify_email_professionalism(email):
     """
-    Hunter.io Email Validation API.
-    Verifies if email is deliverable and linked to professional domains.
+    Offline Email Validation (Replacing Hunter.io).
+    Verifies if an email is syntactically valid and checks domain type.
     """
-    if not email or "@" not in email or not HUNTER_API_KEY:
+    if not email or "@" not in email:
         return {"status": "skipped", "confidence": 0}
 
-    url = f"https://api.hunter.io/v2/email-verifier?email={email}&api_key={HUNTER_API_KEY}"
+    # 1. Basic Syntax Check
+    email = email.lower().strip()
+    is_valid_syntax = bool(re.match(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$', email))
     
-    try:
-        resp = requests.get(url, timeout=5)
-        if resp.status_code != 200:
-            return {"status": "error", "confidence": 0}
-            
-        data = resp.json().get("data", {})
-        
+    if not is_valid_syntax:
         return {
-            "status": data.get("status"),
-            "result": data.get("result"),
-            "score": data.get("score"),
-            "is_webmail": data.get("webmail"),
+            "status": "invalid",
+            "result": "undeliverable",
+            "score": 0,
+            "is_webmail": False,
             "confidence": 100,
-            "reasoning": f"Email {email} returned status: {data.get('result')} with score {data.get('score')}%."
+            "reasoning": f"Email {email} fails basic syntax validation."
         }
-    except Exception as e:
-        return {"status": "error", "error": str(e), "confidence": 0}
+
+    domain = email.split('@')[1]
+    is_webmail = domain in FREE_PROVIDERS
+    
+    # 2. Heuristic Scoring
+    # Custom domains get 95%, Free providers get 75%
+    quality_score = 75 if is_webmail else 95
+    
+    return {
+        "status": "valid",
+        "result": "deliverable",  # Assumed deliverable if syntax is valid for offline check
+        "score": quality_score,
+        "is_webmail": is_webmail,
+        "confidence": 80, # Lower confidence than a real API check
+        "reasoning": f"Email {email} syntax valid. Domain '{domain}' is_webmail: {is_webmail}. Assigned score: {quality_score}%."
+    }

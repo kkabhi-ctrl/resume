@@ -1,7 +1,7 @@
 # Environments
 .env
 .venv
-env/
+env/ 
 venv/
 ENV/
 env.bak/
@@ -23,3 +23,5 @@ __pycache__/
 
 # Uploads
 uploads/
+PROJECT_DOCUMENTATION.txt
+node_modules
